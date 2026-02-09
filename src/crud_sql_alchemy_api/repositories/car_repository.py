@@ -22,19 +22,21 @@ class CarRepository:
         await self.session.flush()
         return car
 
-    async def update_car(self, car_id: int, new_data: Car) -> Car | None:
+    async def update_car(self, car_id: int, **fields) -> Car | None:
         car = await self.session.get(Car, car_id)
         if car is None:
             return None
 
-        car.make = new_data.make
-        car.model = new_data.model
-        car.year = new_data.year
-        car.color = new_data.color
-        car.price = new_data.price
+        allowed = {"make", "model", "year", "color", "price"}
+        for key, value in fields.items():
+
+            if key not in allowed:
+                raise ValueError(f"Unknown/unsupported field for update_car: {key}")
+            setattr(car, key, value)
 
         await self.session.flush()
         return car
+
 
     async def delete_car(self, car_id: int) -> bool:
         car = await self.session.get(Car, car_id)
