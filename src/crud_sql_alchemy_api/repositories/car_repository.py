@@ -10,14 +10,37 @@ class CarRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def list_all(self) -> list[Car]:
+    async def list_cars(self) -> list[Car]:
         result = await self.session.execute(select(Car).order_by(Car.id))
         return list(result.scalars().all())
 
-    async def get_by_id(self, car_id: int) -> Car | None:
+    async def get_car_by_id(self, car_id: int) -> Car | None:
         return await self.session.get(Car, car_id)
 
-    async def add(self, car: Car) -> Car:
+    async def create_car(self, car: Car) -> Car:
         self.session.add(car)
         await self.session.flush()
         return car
+
+    async def update_car(self, car_id: int, new_data: Car) -> Car | None:
+        car = await self.session.get(Car, car_id)
+        if car is None:
+            return None
+
+        car.make = new_data.make
+        car.model = new_data.model
+        car.year = new_data.year
+        car.color = new_data.color
+        car.price = new_data.price
+
+        await self.session.flush()
+        return car
+
+    async def delete_car(self, car_id: int) -> bool:
+        car = await self.session.get(Car, car_id)
+        if car is None:
+            return False
+
+        await self.session.delete(car)
+        await self.session.flush()
+        return True
