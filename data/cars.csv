@@ -1,4 +1,4 @@
-make,model,year,color,price
-Toyota,Corolla,2020,White,21000
-Honda,Civic,2019,Black,19000
-Tesla,Model 3,2021,Red,35000
+make,model,engine_type,year,color,price
+Toyota,Corolla,petrol,2020,White,21000
+Honda,Civic,hybrid,2019,Black,19000
+Tesla,Model 3,electric,2021,Red,35000

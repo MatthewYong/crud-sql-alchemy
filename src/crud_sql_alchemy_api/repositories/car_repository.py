@@ -27,7 +27,7 @@ class CarRepository:
         if car is None:
             return None
 
-        allowed = {"make", "model", "year", "color", "price"}
+        allowed = {"make", "model", "engine_type", "year", "color", "price"}
         for key, value in fields.items():
 
             if key not in allowed:

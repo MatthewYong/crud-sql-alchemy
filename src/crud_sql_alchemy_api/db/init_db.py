@@ -2,37 +2,38 @@ import asyncio
 import csv
 from pathlib import Path
 
-from sqlalchemy.dialects.mysql import insert as mysql_insert
-
-from crud_sql_alchemy_api.db.engine import engine, SessionFactory
+from crud_sql_alchemy_api.db.engine import engine
 from crud_sql_alchemy_api.db.base import Base
 from crud_sql_alchemy_api.models.car import Car
+from crud_sql_alchemy_api.uow.car_uow import CarUnitOfWork
 
 
 async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    csv_path = Path("data/cars.csv")
+    PROJECT_ROOT = Path(__file__).resolve().parents[3]
+    csv_path = PROJECT_ROOT / "data" / "cars.csv"
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        cars = [
-            {
-                "make": row["make"].strip(),
-                "model": row["model"].strip(),
-                "year": int(row["year"]),
-                "color": row["color"].strip(),
-                "price": float(row["price"]),
-            }
-            for row in reader
-        ]
+        rows = list(reader)
 
-    async with SessionFactory() as session:
-        stmt = mysql_insert(Car.__table__).values(cars).prefix_with("IGNORE")
-        await session.execute(stmt)
-        await session.commit()
+    inserted = 0
 
-    print(f"Processed {len(cars)} rows (duplicates ignored).")
+    async with CarUnitOfWork() as uow:
+        for row in rows:
+            car = Car(
+                make=row["make"].strip(),
+                model=row["model"].strip(),
+                engine_type=row["engine_type"].strip(),
+                year=int(row["year"]),
+                color=row["color"].strip(),
+                price=float(row["price"]),
+            )
+            await uow.cars.create_car(car)
+            inserted += 1
+
+    print(f"Inserted {inserted} rows from CSV.")
 
 
 if __name__ == "__main__":

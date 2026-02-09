@@ -12,6 +12,7 @@ async def main() -> None:
         car = Car(
             make="Toyota",
             model=f"Corolla-{run_id}",
+            engine_type="Diesel",
             year=2020,
             color="White",
             price=21000.0,
